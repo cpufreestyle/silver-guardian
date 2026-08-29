@@ -1,0 +1,55 @@
+# 银发守护 · 大陆本地部署 compose
+# 用法（在国内服务器上）：
+#   1. 复制 .env.cn.example 为 .env.cn 并填好值
+#   2. docker compose --env-file .env.cn up -d --build
+#   3. 前面再挂 Nginx 反代 + HTTPS（见 docs/deploy-hybrid-cn.md）
+#
+# 可选：如果实测国内连不上 Eazo 托管库，取消 db 服务的注释，
+# 用本地 PostgreSQL，并把 DATABASE_URL 指向 db:5432。
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # NEXT_PUBLIC_* 必须在构建期注入才能内联进前端包
+        NEXT_PUBLIC_APP_TITLE: ${NEXT_PUBLIC_APP_TITLE}
+        NEXT_PUBLIC_APP_DESCRIPTION: ${NEXT_PUBLIC_APP_DESCRIPTION}
+        NEXT_PUBLIC_EAZO_APP_ID: ${NEXT_PUBLIC_EAZO_APP_ID}
+        NEXT_PUBLIC_EAZO_API_BASE: ${NEXT_PUBLIC_EAZO_API_BASE}
+        NEXT_PUBLIC_EAZO_PLATFORM_API_BASE: ${NEXT_PUBLIC_EAZO_PLATFORM_API_BASE}
+    image: silver-guardian-cn:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # 运行期变量（服务端读取）
+      EAZO_APP_ID: ${EAZO_APP_ID}
+      EAZO_PRIVATE_KEY: ${EAZO_PRIVATE_KEY}
+      EAZO_API_BASE: ${EAZO_API_BASE}
+      EAZO_PLATFORM_API_BASE: ${EAZO_PLATFORM_API_BASE}
+      EAZO_APP_AI_API_BASE: ${EAZO_APP_AI_API_BASE}
+      DATABASE_URL: ${DATABASE_URL}
+    # 如启用下方本地 db，则取消注释：
+    # depends_on:
+    #   - db
+
+  # ----- 可选：大陆本地 PostgreSQL（仅当连不上 Eazo 托管库时启用）-----
+  # db:
+  #   image: postgres:16
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: silver
+  #     POSTGRES_PASSWORD: change-me-strong
+  #     POSTGRES_DB: silver_guardian
+  #   volumes:
+  #     - sg-pgdata:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   sg-pgdata:
