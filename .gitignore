@@ -128,6 +128,11 @@ web_modules/
 .env.test.local
 .env.production.local
 .env.local
+# 变体环境文件: 真实值只放本地, 模板(.example)照常入库
+.env.cn
+.env.production
+.env.cn.*
+!.env.cn.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
