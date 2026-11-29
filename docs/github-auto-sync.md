@@ -1,11 +1,17 @@
 # GitHub 自动同步配置说明（方案①）
 
-让 Eazo GitLab 上的代码改动，**自动同步到你的 GitHub 仓库** `cpufreestyle/silver-guardian`。
-一次配置、永久自动、不依赖你的电脑。
+让 Eazo GitLab 上的代码改动，**同步到你的 GitHub 仓库** `cpufreestyle/silver-guardian`。
+一次配置，不依赖你的电脑。
+
+> **当前状态：定时同步已关闭，仅支持手动触发。**
+> 原因：尚未取得 Eazo GitLab 只读令牌，`GITLAB_REPO_URL` 密钥未配置；
+> 若保留定时任务，会每 6 小时触发一次无意义的失败。
+> 拿到令牌后，按文末「恢复定时同步」加回 3 行 `schedule` 即可，其余配置无需改动。
 
 ## 原理
 `.github/workflows/sync-from-gitlab.yml` 这个 GitHub Action 跑在你的 GitHub 仓库里，
-定时（默认每 6 小时）+ 可手动触发，从 Eazo GitLab 拉最新 `main`，再推回 GitHub 的 `main`。
+从 Eazo GitLab 拉最新 `main`，再推回 GitHub 的 `main`。
+触发方式：目前仅 `workflow_dispatch`（手动）；加回 `schedule` 后可定时自动运行。
 
 ## 配置步骤（只做一次，约 5 分钟）
 
@@ -30,12 +36,18 @@ https://oauth2:<上一步的只读令牌>@creator-gitlab.eazo.ai/eazo/silver-gua
 - Secret：粘贴第 3 步拼好的地址 → **Add secret**。
 
 ### 5. 完成 ✅
-- 之后每 6 小时自动同步一次。
-- 想立刻同步：仓库 **Actions** 标签 → 选 **Sync from Eazo GitLab** → **Run workflow**。
+- 仓库 **Actions** 标签 → 选 **Sync from Eazo GitLab** → **Run workflow** 手动同步。
+- 若未配置 `GITLAB_REPO_URL`，工作流会打印提示后退出，不影响仓库内容。
 
 ## 常见问题
-- **改同步频率**：编辑 workflow 里的 `cron`。例如每小时：`0 * * * *`。
-- **只想手动同步**：把 `schedule:` 那两行删掉，只保留 `workflow_dispatch`。
+- **恢复定时同步**：在 workflow 的 `on:` 下加回 `schedule` 即可：
+  ```yaml
+  on:
+    schedule:
+      - cron: "0 */6 * * *"   # 每 6 小时（UTC）；改频率就调这里，例如每小时 0 * * * *
+    workflow_dispatch: {}
+  ```
+- **只想手动同步**：删掉 `schedule:` 那两行，只保留 `workflow_dispatch`。
 - **推送失败/权限报错**：确认仓库 Settings → Actions → General → Workflow permissions
   选了 **Read and write permissions**。
 - **同步策略**：本 workflow 以 GitLab 的 `main` 为准（镜像式覆盖 GitHub 的 `main`），
