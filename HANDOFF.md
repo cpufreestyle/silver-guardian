@@ -3,6 +3,7 @@
 > 最后更新：2026-11-30
 > 仓库：`git@github.com:cpufreestyle/silver-guardian.git`（**public**，2026-11-29 起）
 > 默认分支：`main`；远端名叫 `github`（不是 `origin`）
+> 提交号：2026-11-30 做过一次历史重写（清凭据），此前的 hash 全部失效。
 
 这份文档是**交接页**，不重复平台手册。Eazo 平台的 API、组件、MCP 约定都在
 `AGENTS.md`（40 KB，很全）；README 仍是脚手架原文，别被它的 "minimal starter"
@@ -96,11 +97,23 @@ bun dev         # http://localhost:3000
    —— 这正是真值当初进得了模板的原因。补了 `.env.cn`、`.env.production`、
    `.env.cn.*`，并用 `!.env.cn.example` 保住模板。
 
+**已做（2026-11-30 第二轮，`100b220`）—— 把历史也改了**：
+
+- 用 git plumb（`rev-list` / `cat-file` / `ls-tree` / `hash-object` / `mktree` /
+  `commit-tree`）重写了全部 7 个提交：凡是 `.env.cn.example` 里出现那串真值的
+  5 个提交，都替换成占位符；其余文件按原 blob 保留。
+- `main` 强制推送（`9644572 → 100b220`），上游 dependabot 分支与它的 PR 已
+  不存在，无需处理。
+- 核验：远端 6 个提交逐个拉 `.env.cn.example` 检查，**0 个**还含那串；再把
+  默认分支整棵树 145 个文件全扫一遍，也是 0 命中。
+- 改写前的完整备份留在**本地**：`D:\aishare\repo\_backup-silver-guardian-20261130-010841.bundle`
+  （308 KB，`git clone` 它可恢复旧历史）。确认不需要了请自行删除。
+
 **没做、必须你做的**：
 
-- **去数据库侧轮换该账号的密码**。工作树清了不等于历史清了 —— 旧值仍在
-  git 历史里（`1fb737d`），任何克隆过的人都有。改历史会让别人已克隆的分支
-  失效，所以没做。
+- **仍然要去数据库侧轮换该账号的密码**。历史清扫能挡住"以后翻仓库的人"，
+  但挡不住"这三个月里已经抓到过它的人" —— 何况 GitHub 的 fork / 缓存 /
+  别人本地克隆可能还留着旧对象。清历史不等于止血，换密码才是。
 - 顺带检查 Eazo 后台有没有别的应用共用这套凭据。
 
 教训：`.gitignore` 只写 `.env` 是不够的，`.env.*` 变体一个都不能漏；
