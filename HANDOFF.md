@@ -1,6 +1,6 @@
 # HANDOFF · 银发守护（silver-guardian）
 
-> 最后更新：2026-11-30
+> 最后更新：2026-11-30（第 2 次：清凭据历史 + 依赖升级）
 > 仓库：`git@github.com:cpufreestyle/silver-guardian.git`（**public**，2026-11-29 起）
 > 默认分支：`main`；远端名叫 `github`（不是 `origin`）
 > 提交号：2026-11-30 做过一次历史重写（清凭据），此前的 hash 全部失效。
@@ -118,6 +118,39 @@ bun dev         # http://localhost:3000
 
 教训：`.gitignore` 只写 `.env` 是不够的，`.env.*` 变体一个都不能漏；
 而"示例文件"是最容易被当成"可以填真值"的地方。
+
+---
+
+## 四之二、依赖安全：12 个 open 漏洞已清零（2026-11-30）
+
+Dependabot 原本报 **12 个 open**（4 critical / 2 high / 6 medium），全集中在三个包：
+
+| 包 | 要求 | 原版本 | 现版本 | 主要问题 |
+|---|---|---|---|---|
+| `next` | ≥ 16.4.5 | 16.2.12 | **16.4.5** | 跨用户缓存泄漏、未认证请求、HttpOnly cookie 越权、SVG 绕过、DoS |
+| `i18next` | ≥ 26.3.4 | ^25.8.14 | **26.3.4** | `deepExtend` 递归 |
+| `happy-dom` | ≥ 21.0.4 | ^20.11.1 | **21.0.4** | 上一版补丁不完整 |
+
+顺带修正一处**锁文件漂移**：`bun.lock` 原来锁的是 `next@16.2.4`，而
+`package.json` 写 `16.2.12` —— 两边本来就不同步，这次一起对齐。
+
+### `tsconfig.json` 为什么多了一条 exclude
+
+`next` 16.4 开始把 `tsc` 纳入 `build`。一旦开了，`src/components/i18n/locale-sync-effect.test.tsx`
+就报错 —— 它从首提起就 `import { ... } from "bun:test"`，而这个包在本机没装，
+**它本来就通不过 tsc**，只是以前构建不检查。测试文件不是生产代码，不该拦构建，
+所以排除了 `**/*.test.ts(x)`，没有改任何断言语义。以后要真跑这个测试，
+得先 `bun add -d @types/bun` 或改用别的测试框架。
+
+### 验证（都跑过，不是推断）
+
+- `bun run lint` → **0 error**（2 条既有 warning 未动）
+- `bun run build` → 成功，22 条路由全部编译
+- `next start` 冒烟 → `/` 返回 **200**（10.9 KB）；`/api/health` 401 是鉴权预期
+- npm 官方审计接口（736 个包）→ **0 vulnerabilities**
+- GitHub Dependabot `state=open` → **0 条**（升级前 12 条）
+
+> `bun audit` 在 bun 1.2.17 上返回 404，别拿它当判据。
 
 ---
 
