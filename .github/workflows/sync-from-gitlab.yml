@@ -1,0 +1,67 @@
+# 从 Eazo GitLab 自动同步最新代码到本 GitHub 仓库
+# 一次配置、永久自动、不依赖你的电脑。
+#
+# 【前置配置（只做一次）】在你的 GitHub 仓库 → Settings → Secrets and variables
+#   → Actions → New repository secret，新增：
+#     - 名称：GITLAB_REPO_URL
+#       值  ：带只读令牌的 Eazo GitLab 克隆地址，形如
+#             https://oauth2:<GitLab只读令牌>@creator-gitlab.eazo.ai/eazo/silver-guardian-sqmhasde.git
+#   （GitLab 只读令牌：在 Eazo GitLab 项目 → Settings → Access Tokens 生成一个
+#     role=Reporter、scope=read_repository 的令牌；把它拼进上面的 URL。）
+#
+# 配好后：默认每 6 小时自动同步一次；也可在 Actions 页面手动触发（Run workflow）。
+
+name: Sync from Eazo GitLab
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # 每 6 小时（UTC）；可自行调整
+  workflow_dispatch: {}       # 支持手动触发
+
+# 允许工作流向本仓库推送
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-gitlab
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GitHub repo (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync main from GitLab
+        env:
+          GITLAB_REPO_URL: ${{ secrets.GITLAB_REPO_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GITLAB_REPO_URL:-}" ]; then
+            echo "❌ 未配置 GITLAB_REPO_URL 密钥，请先在仓库 Settings → Secrets 添加。"
+            exit 1
+          fi
+
+          echo "==> 添加 GitLab 源并拉取最新 main"
+          git remote add gitlab "$GITLAB_REPO_URL" 2>/dev/null || git remote set-url gitlab "$GITLAB_REPO_URL"
+          git fetch gitlab main
+
+          echo "==> 检查是否有新提交"
+          LOCAL=$(git rev-parse HEAD)
+          REMOTE=$(git rev-parse gitlab/main)
+          if [ "$LOCAL" = "$REMOTE" ]; then
+            echo "✅ 已是最新，无需同步。"
+            exit 0
+          fi
+
+          echo "==> 以 GitLab 的 main 为准，快进/覆盖本地 main"
+          # 采用镜像式覆盖：让 GitHub 的 main 完全等于 GitLab 的 main。
+          git reset --hard gitlab/main
+
+          echo "==> 推回 GitHub"
+          git push origin HEAD:main --force
+          echo "✅ 同步完成：$LOCAL -> $REMOTE"

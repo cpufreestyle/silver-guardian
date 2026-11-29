@@ -1,0 +1,247 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── 暖焰守护台 Design Tokens ─────────────────────────────────────────── */
+:root {
+  /* Brand palette */
+  --sg-bg:           #2A1508;
+  --sg-ember:        #E8302A;
+  --sg-warm:         #E8954A;
+  --sg-cream:        #FBEAD2;
+  --sg-muted:        rgba(251,234,210,0.68);
+  --sg-border:       rgba(251,234,210,0.18);
+  --sg-surface:      rgba(251,234,210,0.10);
+  --sg-glass:        rgba(42,21,8,0.38);
+
+  /* Shadows */
+  --sg-shadow-sm:    0 10px 30px rgba(0,0,0,0.22);
+  --sg-shadow-ember: 0 28px 80px rgba(232,48,42,0.22);
+
+  /* Motion */
+  --sg-duration:     220ms;
+  --sg-ease:         cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Radii */
+  --sg-radius-sm:    6px;
+  --sg-radius-md:    12px;
+  --sg-radius-lg:    24px;
+
+  /* Safe areas */
+  --safe-top:    max(56px, env(safe-area-inset-top, 0px));
+  --safe-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+
+  /* Map to shadcn vars (dark theme always-on) */
+  --background:       #2A1508;
+  --foreground:       #FBEAD2;
+  --card:             rgba(20,8,3,0.46);
+  --card-foreground:  #FBEAD2;
+  --popover:          rgba(20,8,3,0.72);
+  --popover-foreground: #FBEAD2;
+  --primary:          #E8302A;
+  --primary-foreground: #fff8f1;
+  --secondary:        #E8954A;
+  --secondary-foreground: #2A1508;
+  --muted:            rgba(251,234,210,0.10);
+  --muted-foreground: rgba(251,234,210,0.68);
+  --accent:           rgba(251,234,210,0.16);
+  --accent-foreground: #FBEAD2;
+  --destructive:      #E8302A;
+  --border:           rgba(251,234,210,0.18);
+  --input:            rgba(251,234,210,0.14);
+  --ring:             rgba(232,48,42,0.50);
+  --radius:           0.75rem;
+
+  /* Charts – warm palette */
+  --chart-1: #E8302A;
+  --chart-2: #E8954A;
+  --chart-3: #FBEAD2;
+  --chart-4: rgba(251,234,210,0.5);
+  --chart-5: rgba(251,234,210,0.25);
+
+  --sidebar:            rgba(20,8,3,0.72);
+  --sidebar-foreground: #FBEAD2;
+  --sidebar-primary:    #E8302A;
+  --sidebar-primary-foreground: #fff8f1;
+  --sidebar-accent:     rgba(251,234,210,0.10);
+  --sidebar-accent-foreground: #FBEAD2;
+  --sidebar-border:     rgba(251,234,210,0.18);
+  --sidebar-ring:       rgba(232,48,42,0.50);
+}
+
+@theme inline {
+  --color-background:  var(--background);
+  --color-foreground:  var(--foreground);
+  --color-primary:     var(--primary);
+  --color-secondary:   var(--secondary);
+  --color-muted:       var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent:      var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card:        var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border:      var(--border);
+  --color-input:       var(--input);
+  --color-ring:        var(--ring);
+  --color-destructive: var(--destructive);
+  --color-popover:     var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --font-sans:         var(--font-sans);
+  --font-heading:      var(--font-heading);
+  --radius-sm:  calc(var(--radius) * 0.5);
+  --radius-md:  var(--radius);
+  --radius-lg:  calc(var(--radius) * 2);
+  --radius-xl:  calc(var(--radius) * 2.5);
+  --radius-2xl: calc(var(--radius) * 3);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar:                    var(--sidebar);
+  --color-sidebar-foreground:         var(--sidebar-foreground);
+  --color-sidebar-primary:            var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:             var(--sidebar-accent);
+  --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
+  --color-sidebar-border:             var(--sidebar-border);
+  --color-sidebar-ring:               var(--sidebar-ring);
+}
+
+/* ─── Global base ─────────────────────────────────────────────────────── */
+body {
+  font-family: var(--font-sans), "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  touch-action: manipulation;
+  background: var(--sg-bg);
+  color: var(--sg-cream);
+  min-height: 100dvh;
+}
+
+/* 适老化字号缩放：默认大字，可切普通 */
+html {
+  font-size: calc(16px * var(--sg-fs, 1.18));
+}
+html[data-fontscale="normal"] { --sg-fs: 1; }
+html[data-fontscale="large"]  { --sg-fs: 1.18; }
+html[data-fontscale="xlarge"] { --sg-fs: 1.34; }
+
+/* iOS no-zoom on inputs：不小于 17px，随缩放同步放大 */
+@media (max-width: 640px) {
+  input, textarea, select { font-size: max(17px, calc(17px * var(--sg-fs, 1.18))) !important; }
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply font-sans; }
+}
+
+/* ─── Film grain overlay ───────────────────────────────────────────────── */
+.sg-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(255,255,255,0.22) 0.55px, transparent 0.65px);
+  background-size: 3px 3px;
+  filter: contrast(140%);
+}
+
+/* ─── Background image ─────────────────────────────────────────────────── */
+.sg-bg-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -5;
+  filter: saturate(1.04) contrast(1.03);
+  transform: scale(1.02);
+}
+
+.sg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(26,10,3,0.04), rgba(15,6,2,0.52) 42%, rgba(10,4,2,0.82) 76%),
+    linear-gradient(180deg, rgba(4,2,1,0.28), rgba(42,21,8,0.28));
+}
+
+/* ─── SOS button glow & ring animations ───────────────────────────────── */
+@keyframes sg-breathe {
+  0%,100% { transform: scale(0.94); opacity: 0.62; }
+  50%     { transform: scale(1.08); opacity: 1; }
+}
+@keyframes sg-ring {
+  0%   { transform: scale(0.82); opacity: 0.45; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+@keyframes sg-pulse-glow {
+  0%,100% { box-shadow: 0 0 44px rgba(232,48,42,0.58), 0 0 120px rgba(232,48,42,0.42), inset 0 -18px 40px rgba(70,9,5,0.34); }
+  50%     { box-shadow: 0 0 60px rgba(232,48,42,0.78), 0 0 160px rgba(232,48,42,0.58), inset 0 -18px 40px rgba(70,9,5,0.34); }
+}
+
+/* ─── Glass panel ──────────────────────────────────────────────────────── */
+.sg-panel {
+  border: 1px solid var(--sg-border);
+  background: rgba(20,8,3,0.46);
+  border-radius: var(--sg-radius-lg);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--sg-shadow-sm);
+}
+
+/* ─── Bottom tab bar ───────────────────────────────────────────────────── */
+.sg-tab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgba(251,234,210,0.14);
+  background: rgba(22,9,4,0.55);
+  border-radius: 20px;
+  backdrop-filter: blur(18px);
+}
+.sg-tab-item {
+  min-height: 64px;
+  border-radius: 14px;
+  color: var(--sg-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all var(--sg-duration) var(--sg-ease);
+  user-select: none;
+}
+.sg-tab-item .sg-tab-icon { font-size: 1.6rem; line-height: 1; }
+.sg-tab-item.active {
+  background: rgba(232,48,42,0.20);
+  color: var(--sg-cream);
+  box-shadow: inset 0 0 0 1.5px rgba(232,48,42,0.45);
+}
+.sg-tab-item.active .sg-tab-icon {
+  filter: drop-shadow(0 0 8px rgba(232,48,42,0.5));
+}
+
+/* Hide scrollbar for horizontal strips */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── 适老化通用规则 ───────────────────────────────────────────────────── */
+/* 正文行高更宽松，便于阅读 */
+p, li, span, label { line-height: 1.55; }
+/* 交互元素保证足够的触控面积，减少误触 */
+button, a[href], [role="button"], input, select {
+  min-height: 44px;
+}
+/* 面板内标题与正文的默认下限字号（随 --sg-fs 放大） */
+.sg-panel p { font-size: 1rem; }
